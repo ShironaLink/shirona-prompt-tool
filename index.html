@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零式Danbooru型詠唱補助装置</title>
+<style>
+  :root{
+    --bg:#15171c; --panel:#1e2128; --panel2:#262a33; --line:#333845;
+    --txt:#e6e8ec; --sub:#9aa1ad; --accent:#4aa3ff; --accent2:#ff5a8a;
+    --posb:#2e6f4e; --negb:#7a3340;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px}
+  h1{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  h1 .sub{font-size:11px;color:var(--sub);font-weight:normal}
+  .out{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:760px){.out{grid-template-columns:1fr}}
+  .box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .box h2{font-size:12px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+  .badge{font-size:10px;padding:1px 6px;border-radius:10px}
+  .badge.p{background:var(--posb)} .badge.n{background:var(--negb)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;min-height:30px}
+  .chip{background:#333a47;border:1px solid #444c5c;border-radius:14px;padding:3px 8px;font-size:12px;display:flex;align-items:center;gap:5px;cursor:default}
+  .chip .x{cursor:pointer;color:var(--sub);font-weight:bold}
+  .chip .x:hover{color:var(--accent2)}
+  .barbtns{display:flex;gap:6px;margin-top:6px}
+  button{background:#30364380;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  button:hover{background:#3a4150}
+  button.copy{border-color:var(--accent);color:#bcdcff}
+  .count{font-size:11px;color:var(--sub);margin-left:auto}
+  /* tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 0 2px;background:var(--panel);border-top:1px solid var(--line);margin-top:8px}
+  .tab{padding:5px 12px;border-radius:6px;cursor:pointer;font-size:13px;border:1px solid transparent;color:var(--sub)}
+  .tab:hover{background:var(--panel2)}
+  .tab.active{background:var(--accent);color:#08233f;font-weight:bold}
+  .tab.neg.active{background:var(--accent2);color:#3a0c19}
+  /* grid */
+  .content{padding:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;transition:.12s;position:relative}
+  .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+  .thumb{position:relative;width:100%;aspect-ratio:1/1;background:#11131a}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#6b7280;font-size:11px;text-align:center;padding:6px}
+  .ph .ico{font-size:22px;opacity:.5}
+  .lbl{padding:6px 7px}
+  .lbl .ja{font-size:12px;line-height:1.2}
+  .lbl .en{font-size:10px;color:var(--sub);display:block;margin-top:2px;word-break:break-all}
+  .card.sel .tick{position:absolute;top:4px;right:4px;background:var(--accent);color:#08233f;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+  /* negative list */
+  .neglist{display:flex;flex-direction:column;gap:8px;max-width:900px}
+  .negrow{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:center}
+  .negrow:hover{border-color:var(--accent2)}
+  .negrow.sel{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset}
+  .negrow .en{font-family:Consolas,monospace;font-size:13px;color:#ffd0dc}
+  .negrow .ja{font-size:12px;color:var(--txt)}
+  .negrow .desc{font-size:11px;color:var(--sub);grid-column:1/3}
+  .negrow .add{font-size:11px;color:var(--accent2)}
+  @media(max-width:600px){.negrow{grid-template-columns:1fr}.negrow .desc{grid-column:1}}
+  .hint{font-size:11px;color:var(--sub);margin:0 14px 10px;padding:8px 10px;background:#1b1e25;border:1px dashed var(--line);border-radius:6px}
+  .info{cursor:pointer;color:var(--accent);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+  .assetbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .reg{background:var(--posb);border-color:#3a8a62;color:#dfffe9;font-size:13px;padding:7px 14px}
+  .ahint{font-size:11px;color:var(--sub)}
+  .assetlist{display:flex;flex-direction:column;gap:8px;max-width:920px}
+  .assetrow{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .ahead{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .aname{flex:1;background:#11131a;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 8px;font-size:13px;font-weight:bold}
+  .assetrow button{font-size:12px}
+  .assetrow .del{border-color:#7a3340;color:#ffc0cc}
+  .apos,.aneg{font-size:11px;color:var(--sub);word-break:break-word;line-height:1.45;margin-top:2px}
+  .apos b{color:#8fe0b0} .aneg b{color:#ffa0b5}
+  .empty{color:var(--sub);font-size:12px;padding:10px}
+  .grouptabs{display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+  .gtab{padding:5px 18px;border-radius:7px 7px 0 0;cursor:pointer;font-size:13px;font-weight:bold;background:var(--panel2);color:var(--sub);border:1px solid var(--line);border-bottom:none}
+  .gtab:hover{color:var(--txt)}
+  .gtab.active{background:var(--accent);color:#08233f}
+  .gtab.nsfw{color:#ff9ab0}
+  .gtab.nsfw.active{background:var(--accent2);color:#3a0c19}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 零式Danbooru型詠唱補助装置 <span class="sub">タグを押して詠唱を組み立て → コピーしてSDへ<br>© ProjectLinkHUB　コードはMITライセンス。ただし画像・キャラクター素材（しろな）の再配布・改変を禁止します。</span>
+    <span class="info" onclick="toggleHelp()" style="margin-left:auto">ℹ️ 使い方/画像の入れ方</span>
+  </h1>
+  <div class="out">
+    <div class="box">
+      <h2><span class="badge p">POSITIVE</span> ポジティブ詠唱 <span class="count" id="pc">0個</span></h2>
+      <div class="chips" id="posChips"></div>
+      <div class="barbtns">
+        <button class="copy" onclick="copyOut('pos')">📋 コピー</button>
+        <button onclick="clearOut('pos')">クリア</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2><span class="badge n">NEGATIVE</span> ネガティブ詠唱 <span class="count" id="nc">0個</span></h2>
+      <div class="chips" id="negChips"></div>
+      <div class="barbtns">
+        <button class="copy" onclick="copyOut('neg')">📋 コピー</button>
+        <button onclick="clearOut('neg')">クリア</button>
+      </div>
+    </div>
+  </div>
+  <div class="grouptabs" id="grouptabs"></div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<div class="hint" id="helpBox" style="display:none">
+  <b>使い方:</b> タブでカテゴリを選び、サムネイルを押すと上のPOSITIVE欄に追加されます（もう一度押すと外れます）。ネガティブタブは説明を読みながらNEGATIVE欄へ。「📋コピー」でカンマ区切りの詠唱をコピーできます。<br>
+  <b>画像の入れ方:</b> 各タグの見本画像は <code>images/カテゴリ名/英語タグ_アンダースコア区切り.webp</code> に置くと自動表示されます（例: <code>images/hair_style/twintails.webp</code>）。.png も自動でフォールバックします。未配置のタグはタグ名のプレースホルダーになります。<br>
+  選択状態はブラウザに自動保存されます（リロードしても維持）。
+</div>
+<div class="content" id="content"></div>
+
+<script>
+/* ===== タグデータ =====
+   各タグ: [英語タグ, 日本語ラベル]  / ネガは [英語, 日本語, 用途説明]
+   画像ファイル名は英語タグを sanitize（小文字・記号→_）したもの */
+const CATS = [
+ {id:"assets", name:"📦アセット", tags:[]},
+ {id:"hair_style", name:"髪型", tags:[
+   ["long hair","ロングヘア"],["short hair","ショートヘア"],["medium hair","ミディアム"],["very long hair","超ロング"],
+   ["twintails","ツインテール"],["ponytail","ポニーテール"],["side ponytail","サイドポニー"],["twin braids","三つ編みツイン"],
+   ["single braid","三つ編み"],["bob cut","ボブ"],["hime cut","姫カット"],["hair bun","お団子"],["double bun","ダブルお団子"],
+   ["drill hair","縦ロール"],["messy hair","ラフ/寝癖"],["wavy hair","ウェーブ"],["straight hair","ストレート"],
+   ["blunt bangs","ぱっつん前髪"],["swept bangs","流し前髪"],["hair over one eye","片目隠れ"],["ahoge","アホ毛"]]},
+ {id:"hair_color", name:"髪色", tags:[
+   ["black hair","黒"],["brown hair","茶"],["blonde hair","金"],["silver hair","銀"],["white hair","白"],["grey hair","灰"],
+   ["blue hair","青"],["light blue hair","水色"],["pink hair","ピンク"],["red hair","赤"],["green hair","緑"],
+   ["purple hair","紫"],["orange hair","オレンジ"],["aqua hair","アクア"],["gradient hair","グラデ"],["two-tone hair","ツートン"],
+   ["multicolored hair","マルチカラー"],["streaked hair","メッシュ"]]},
+ {id:"eyes", name:"瞳", tags:[
+   ["blue eyes","青"],["red eyes","赤"],["green eyes","緑"],["brown eyes","茶"],["purple eyes","紫"],["yellow eyes","黄"],["black eyes","黒"],
+   ["pink eyes","ピンク"],["aqua eyes","アクア"],["heterochromia","オッドアイ"],["glowing eyes","発光"],
+   ["half-closed eyes","半目"],["closed eyes","閉眼"],["sharp eyes","鋭い目"],["tareme","たれ目"],["tsurime","つり目"],["sparkling eyes","キラキラ目"],["jitome","ジト目"],["teary eyes","涙目"]]},
+ {id:"expression", name:"表情", tags:[
+   ["smile","笑顔"],["light smile","微笑"],["grin","にやり"],["laughing","笑い"],["blush","赤面"],["serious","真剣"],
+   ["angry","怒り"],["sad","悲しみ"],["crying","泣き"],["surprised","驚き"],["embarrassed","照れ"],["pout","ふくれ"],
+   ["smirk","不敵な笑み"],["expressionless","無表情"],["open mouth","口開け"],["tongue out","舌出し"],["wink","ウインク"],["seductive smile","色っぽい笑み"],["shy","恥ずかしい"],["smug","さげすみ"],["happy","嬉しい"],["unamused","あきれる"]]},
+ {id:"pose", name:"ポーズ", tags:[
+   ["standing","立ち"],["sitting","座り"],["lying","寝そべり"],["kneeling","膝立ち"],["squatting","しゃがみ"],["walking","歩き"],
+   ["running","走り"],["jumping","ジャンプ"],["arms up","両手上げ"],["hand on hip","腰に手"],["crossed arms","腕組み"],
+   ["looking back","振り返り"],["leaning forward","前傾"],["stretching","伸び"],["hugging own legs","体育座り"],
+   ["peace sign","ピース"],["hand on own cheek","頬に手"],["dynamic pose","躍動ポーズ"]]},
+ {id:"outfit", name:"服装", tags:[
+   ["school uniform","制服"],["sailor uniform","セーラー服"],["dress","ドレス"],["gothic lolita","ゴスロリ"],["kimono","着物"],
+   ["swimsuit","水着"],["bikini","ビキニ"],["bodysuit","ボディスーツ"],["plugsuit","プラグスーツ"],["maid","メイド服"],
+   ["nurse uniform","ナース"],["military uniform","軍服"],["armor","鎧"],["hoodie","パーカー"],["casual clothes","私服"],
+   ["business suit","スーツ"],["china dress","チャイナドレス"],["witch","魔女服"]]},
+ {id:"composition", name:"構図", tags:[
+   ["full body","全身"],["upper body","上半身"],["cowboy shot","膝上(カウボーイ)"],["portrait","顔/バストアップ"],
+   ["close-up","クローズアップ"],["from above","俯瞰"],["from below","あおり"],["from side","横から"],["from behind","後ろから"],
+   ["dutch angle","斜め構図"],["wide shot","引き"],["pov","POV視点"],["looking at viewer","カメラ目線"],["dynamic angle","ダイナミックアングル"]]},
+ {id:"background", name:"背景", tags:[
+   ["simple background","シンプル背景"],["white background","白背景"],["outdoors","屋外"],["indoors","屋内"],["classroom","教室"],
+   ["bedroom","寝室"],["cityscape","街並み"],["night","夜"],["starry sky","星空"],["sunset","夕焼け"],["beach","ビーチ"],
+   ["forest","森"],["garden","庭"],["cafe","カフェ"],["futuristic city","未来都市"],["neon lights","ネオン"],
+   ["ruins","廃墟"],["cherry blossoms","桜"]]},
+ {id:"style", name:"画風", tags:[
+   ["anime style","アニメ調"],["semi-realistic","セミリアル"],["realistic","リアル"],["watercolor","水彩"],["sketch","スケッチ"],
+   ["lineart","線画"],["cel shading","セルシェード"],["flat color","フラットカラー"],["monochrome","モノクロ"],
+   ["retro anime style","レトロアニメ"],["oil painting","油絵"],["digital painting","デジタルペイント"],
+   ["glossy skin","ツヤ肌"],["soft lighting","柔らかい光"],["vibrant colors","鮮やかな色"]]},
+ {id:"quality", name:"画質", tags:[
+   ["masterpiece","傑作"],["best quality","最高品質"],["amazing quality","驚異的品質"],["very aesthetic","高耽美"],
+   ["highly detailed","高精細"],["absurdres","超高解像度"],["ultra-detailed","超緻密"],["8k","8K"],["sharp focus","シャープ"],
+   ["depth of field","被写界深度"],["cinematic lighting","シネマ照明"],["intricate details","緻密ディテール"],["official art","公式絵風"]]},
+ {id:"special", name:"✨特殊", tags:[
+   ["robot girl","ロボ娘"],["exposed mechanical parts","露出した機械部品"],["glowing eyes","発光する目"],
+   ["mechanical tail","機械の尻尾"],["visor","バイザー"],["mechanical wings","機械の翼"],
+   ["neon lights","ネオン"],["cyberpunk","サイバーパンク"],["cables","ケーブル"],
+   ["hologram interface","ホロUI"],["energy weapon","エネルギー武器"]]},
+ {id:"m_expose", name:"露出", tags:[
+   ["nsfw","成人向け(全体)"],["nude","ヌード"],["topless","トップレス"],["bottomless","ボトムレス"],
+   ["covered nipples","乳首透け"],["cleavage","谷間"],["underboob","下乳"],["sideboob","横乳"],
+   ["midriff","へそ出し"],["navel","へそ"],["bare shoulders","肩出し"],["bare legs","生足"],["thighs","太もも"],
+   ["thigh gap","太ももの隙間"],["pantyshot","パンチラ"],["downblouse","胸チラ"],["exposed thighs","太もも露出"]]},
+ {id:"m_lewd", name:"際どい服", tags:[
+   ["micro bikini","マイクロビキニ"],["lingerie","ランジェリー"],["underwear","下着"],["panties","パンツ"],["bra","ブラ"],
+   ["see-through","透け"],["wet clothes","濡れ服"],["naked apron","裸エプロン"],["naked shirt","裸シャツ"],
+   ["garter belt","ガーターベルト"],["thong","Tバック"],["bunny suit","バニースーツ"],["fishnets","網タイツ"],
+   ["revealing clothes","露出の多い服"],["unbuttoned shirt","ボタン外し"],["clothes lift","服めくり"],["bikini aside","ビキニずらし"],["bondage outfit","ボンデージ"]]},
+ {id:"m_tease", name:"誘惑/示唆", tags:[
+   ["sexy","セクシー"],["seductive smile","誘惑の笑み"],["bedroom eyes","とろ目"],["suggestive pose","思わせぶりなポーズ"],
+   ["spread legs","開脚"],["presenting","見せつけ"],["bent over","前かがみ"],["arched back","背中を反らす"],
+   ["looking back","振り返り"],["blush","赤面"],["sweat","汗"],["heavy breathing","息遣い"],["tongue out","舌出し"],
+   ["seductive","色っぽい"],["undressing","脱衣中"],["on bed","ベッドの上"],["bedroom","寝室"]]},
+ {id:"f_parts", name:"部位", tags:[
+   ["pussy","女性器"],["spread pussy","開いた女性器"],["clitoris","クリトリス"],["pubic hair","陰毛"],["shaved pussy","パイパン"],
+   ["anus","肛門"],["nipples","乳首"],["areolae","乳輪"],["erect nipples","勃起乳首"],["large breasts","巨乳"],["medium breasts","普乳"],
+   ["small breasts","貧乳"],["ass","尻"],["thighs","太もも"],["armpits","脇"],["feet","足裏"],["uncensored","無修正"],["censored","モザイク"]]},
+ {id:"f_act", name:"行為", tags:[
+   ["sex","セックス"],["vaginal","挿入(膣)"],["anal","アナル"],["oral","オーラル"],["fellatio","フェラ"],
+   ["cunnilingus","クンニ"],["paizuri","パイズリ"],["handjob","手コキ"],["fingering","指入れ"],["masturbation","オナニー"],
+   ["missionary","正常位"],["doggystyle","後背位"],["cowgirl position","騎乗位"],["from behind","後ろから"],
+   ["spooning","寝バック"],["deepthroat","ディープスロート"],["mating press","種付けプレス"],["girl on top","女性上位"]]},
+ {id:"f_fluid", name:"体液/事後", tags:[
+   ["cum","精液"],["cum on body","ぶっかけ(体)"],["cum on face","顔射"],["cum on breasts","胸射"],["cum in pussy","中出し"],
+   ["creampie","中出し"],["facial","顔射"],["pussy juice","愛液"],["saliva","唾液"],["sweat","汗"],["tears","涙"],
+   ["after sex","事後"],["cumdrip","精液垂れ"],["trembling","震え"],["ahegao","アヘ顔"]]},
+ {id:"f_situation", name:"状況", tags:[
+   ["spread legs","開脚"],["legs up","脚上げ"],["restrained","拘束"],["bound","縛り"],["exposed","露出"],
+   ["on bed","ベッドの上"],["undressing","脱衣"],["torn clothes","服破り"],["clothed sex","着衣セックス"],
+   ["pov","POV視点"],["close-up","接写"],["motion lines","動線"],["steam","湯気"],["heart","ハート"],["adult","成人女性"]]},
+];
+const NEG = {id:"negative", name:"⛔ネガティブ", tags:[
+  ["worst quality","最低品質","画質を全体的に下げる要素を抑制。ほぼ必須の基本タグ"],
+  ["low quality","低品質","worst quality とセットで使う定番"],
+  ["normal quality","並品質","平凡・凡庸さを避けたい時"],
+  ["score_1","スコア1","低品質スコア(Pony系)を抑制。worst/lowとセットで使う定番"],
+  ["score_2","スコア2","低品質スコア(Pony系)を抑制"],
+  ["score_3","スコア3","低品質スコア(Pony系)を抑制"],
+  ["sepia","セピア","セピア調・色あせ・意図しないモノクロ化を抑制"],
+  ["lowres","低解像度","ぼやけ・低解像感を抑制"],
+  ["bad anatomy","解剖崩れ","体の構造の破綻（関節・比率）を抑制"],
+  ["bad hands","手の崩れ","手指の崩れを抑制。SDの最大の弱点なので推奨"],
+  ["missing fingers","指欠け","指の本数不足を抑制"],
+  ["extra digits","指過多","指が多すぎる崩れを抑制"],
+  ["fewer digits","指不足","指が少ない崩れを抑制"],
+  ["bad feet","足の崩れ","足・つま先の崩れを抑制"],
+  ["jpeg artifacts","JPEGノイズ","圧縮ノイズ・ブロックノイズを抑制"],
+  ["signature","署名","絵師サインの混入を抑制"],
+  ["watermark","透かし","ウォーターマークを抑制"],
+  ["username","ユーザー名","投稿サイトのID表記を抑制"],
+  ["text","文字","画面内の意味不明な文字を抑制"],
+  ["error","エラー","破綻全般をまとめて抑制"],
+  ["blurry","ぼやけ","意図しないピンボケを抑制"],
+  ["deformed","変形","不自然な変形を抑制"],
+  ["mutated","突然変異","余分な手足・奇形を抑制"],
+  ["extra limbs","余分な手足","腕・脚の本数過多を抑制"],
+  ["multiple views","複数視点","1枚に複数カットが並ぶのを抑制"],
+  ["chibi","ちびキャラ","デフォルメ化を避けたい時（用途次第）"],
+  ["fat","太り","体型を絞りたい時に（用途次第）"],
+]};
+
+const GROUPS = [
+  {id:"normal", name:"📁通常", cats:["assets","hair_style","hair_color","eyes","expression","pose","outfit","composition","background","style","quality","special","negative"]},
+  {id:"middle", name:"🔞ミドル", cats:["m_expose","m_lewd","m_tease"]},
+  {id:"full",   name:"🔞完全", cats:["f_parts","f_act","f_fluid","f_situation"]},
+];
+
+/* ===== 状態 ===== */
+const DEFAULT_ASSETS = [{name:"標準",
+  pos:["masterpiece","best quality","amazing quality","1girl","solo"],
+  neg:["worst quality","low quality","score_1","score_2","score_3","blurry","jpeg artifacts","sepia"]}];
+const state = { pos:new Set(), neg:new Set(), tab:"assets", group:"normal", assets:JSON.parse(JSON.stringify(DEFAULT_ASSETS)) };
+function load(){ try{ const s=JSON.parse(localStorage.getItem("promptEditor")||"{}");
+  if(s.pos) state.pos=new Set(s.pos); if(s.neg) state.neg=new Set(s.neg); if(s.tab) state.tab=s.tab;
+  if(s.group) state.group=s.group;
+  if(Array.isArray(s.assets)) state.assets=s.assets; }catch(e){} }
+function save(){ localStorage.setItem("promptEditor", JSON.stringify({pos:[...state.pos],neg:[...state.neg],tab:state.tab,group:state.group,assets:state.assets})); }
+const fileName = en => en.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+
+/* ===== レンダリング ===== */
+function renderGroupTabs(){
+  const t=document.getElementById("grouptabs"); t.innerHTML="";
+  GROUPS.forEach(g=>{
+    const d=document.createElement("div");
+    d.className="gtab"+(state.group===g.id?" active":"")+(g.id!=="normal"?" nsfw":"");
+    d.textContent=g.name;
+    d.onclick=()=>{ state.group=g.id; if(!g.cats.includes(state.tab)) state.tab=g.cats[0]; save(); render(); };
+    t.appendChild(d);
+  });
+}
+function renderTabs(){
+  const t=document.getElementById("tabs"); t.innerHTML="";
+  const all=CATS.concat([NEG]);
+  const grp=GROUPS.find(g=>g.id===state.group)||GROUPS[0];
+  grp.cats.forEach(cid=>{
+    const c=all.find(x=>x.id===cid); if(!c) return;
+    const d=document.createElement("div");
+    d.className="tab"+(c.id==="negative"?" neg":"")+(state.tab===c.id?" active":"");
+    d.textContent=c.name; d.onclick=()=>{state.tab=c.id;save();render();};
+    t.appendChild(d);
+  });
+}
+function renderContent(){
+  const wrap=document.getElementById("content"); wrap.innerHTML="";
+  if(state.tab==="assets"){ renderAssets(wrap); return; }
+  if(state.tab==="negative"){
+    const list=document.createElement("div"); list.className="neglist";
+    NEG.tags.forEach(([en,ja,desc])=>{
+      const sel=state.neg.has(en);
+      const row=document.createElement("div"); row.className="negrow"+(sel?" sel":"");
+      row.innerHTML=`<span class="en">${en}</span><span class="ja">${ja}</span>
+        <span class="add">${sel?"✓追加済み":"＋追加"}</span><div class="desc">${desc}</div>`;
+      row.onclick=()=>{ toggle("neg",en); };
+      list.appendChild(row);
+    });
+    wrap.appendChild(list); return;
+  }
+  const cat=CATS.find(c=>c.id===state.tab);
+  const g=document.createElement("div"); g.className="grid";
+  cat.tags.forEach(([en,ja])=>{
+    const sel=state.pos.has(en);
+    const f=fileName(en);
+    const card=document.createElement("div"); card.className="card"+(sel?" sel":"");
+    card.innerHTML=`
+      <div class="thumb">
+        <img src="images/${cat.id}/${f}.webp" alt="${en}"
+             onerror="imgFallback(this,'${cat.id}','${f}')">
+        <div class="ph" style="display:none"><span class="ico">🖼️</span>${ja}</div>
+      </div>
+      ${sel?'<div class="tick">✓</div>':''}
+      <div class="lbl"><span class="ja">${ja}</span><span class="en">${en}</span></div>`;
+    card.onclick=()=>toggle("pos",en);
+    g.appendChild(card);
+  });
+  wrap.appendChild(g);
+}
+/* webp→png→プレースホルダー のフォールバック */
+function imgFallback(img,cat,f){
+  if(!img.dataset.triedPng){ img.dataset.triedPng="1"; img.src=`images/${cat}/${f}.png`; return; }
+  if(!img.dataset.triedBoard){ img.dataset.triedBoard="1"; img.src="images/_board.webp"; return; }
+  img.style.display="none"; img.nextElementSibling.style.display="flex";
+}
+function renderOut(){
+  const pc=document.getElementById("posChips"), nc=document.getElementById("negChips");
+  pc.innerHTML=""; nc.innerHTML="";
+  [...state.pos].forEach(t=>pc.appendChild(chip(t,"pos")));
+  [...state.neg].forEach(t=>nc.appendChild(chip(t,"neg")));
+  document.getElementById("pc").textContent=state.pos.size+"個";
+  document.getElementById("nc").textContent=state.neg.size+"個";
+}
+function chip(t,kind){
+  const c=document.createElement("span"); c.className="chip";
+  c.innerHTML=`<span>${t}</span><span class="x">×</span>`;
+  c.querySelector(".x").onclick=()=>{ state[kind].delete(t); save(); render(); };
+  return c;
+}
+function toggle(kind,t){ if(state[kind].has(t)) state[kind].delete(t); else state[kind].add(t); save(); render(); }
+function renderAssets(wrap){
+  const bar=document.createElement("div"); bar.className="assetbar";
+  bar.innerHTML=`<button class="reg" onclick="registerAsset()">＋ 今のポジ/ネガをセット登録</button><span class="ahint">「呼び出し」で入力欄に反映 ／ 名前は直接編集できます</span>`;
+  wrap.appendChild(bar);
+  const list=document.createElement("div"); list.className="assetlist";
+  if(state.assets.length===0) list.innerHTML='<div class="empty">まだセットがありません。上のボタンで登録してください。</div>';
+  state.assets.forEach((a,idx)=>{
+    const row=document.createElement("div"); row.className="assetrow";
+    row.innerHTML=`<div class="ahead">
+        <input class="aname" value="${escA(a.name)}" onchange="renameAsset(${idx},this.value)">
+        <button onclick="applyAsset(${idx})">呼び出し</button>
+        <button class="del" onclick="deleteAsset(${idx})">削除</button>
+      </div>
+      <div class="apos"><b>P:</b> ${esc((a.pos||[]).join(", "))||"(なし)"}</div>
+      <div class="aneg"><b>N:</b> ${esc((a.neg||[]).join(", "))||"(なし)"}</div>`;
+    list.appendChild(row);
+  });
+  wrap.appendChild(list);
+}
+function registerAsset(){
+  state.assets.push({name:"セット"+(state.assets.length+1), pos:[...state.pos], neg:[...state.neg]});
+  save(); render();
+}
+function applyAsset(i){ const a=state.assets[i]; if(!a) return; state.pos=new Set(a.pos||[]); state.neg=new Set(a.neg||[]); save(); render(); }
+function renameAsset(i,v){ if(state.assets[i]){ state.assets[i].name=v; save(); } }
+function deleteAsset(i){ state.assets.splice(i,1); save(); render(); }
+function esc(s){ return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;"); }
+function escA(s){ return esc(s).split('"').join("&quot;"); }
+function render(){ renderGroupTabs(); renderTabs(); renderContent(); renderOut(); }
+
+function copyOut(kind){
+  const txt=[...state[kind]].join(", ");
+  const btn=(window.event&&window.event.target)?window.event.target:null;
+  const flash=(msg)=>{ if(btn){const o=btn.textContent; btn.textContent=msg; setTimeout(()=>btn.textContent=o,1200);} };
+  // file:// でも動くようClipboard APIが使えなければ execCommand にフォールバック
+  const legacy=()=>{
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=txt; ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok=document.execCommand("copy"); document.body.removeChild(ta);
+      flash(ok?"✅ コピー済":"❌ 手動でコピー");
+    }catch(e){ flash("❌ 手動でコピー"); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>flash("✅ コピー済")).catch(legacy);
+  }else{ legacy(); }
+}
+function clearOut(kind){ state[kind].clear(); save(); render(); }
+function toggleHelp(){ const h=document.getElementById("helpBox"); h.style.display=h.style.display==="none"?"block":"none"; }
+
+load(); render();
+</script>
+</body>
+</html>
