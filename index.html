@@ -15,6 +15,7 @@
   header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px}
   h1{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
   h1 .sub{font-size:11px;color:var(--sub);font-weight:normal}
+  h1 .ver{font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:normal}
   .out{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:760px){.out{grid-template-columns:1fr}}
   .box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -41,7 +42,9 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;transition:.12s;position:relative}
   .card:hover{transform:translateY(-2px);border-color:var(--accent)}
-  .card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+  .card.selpos{border-color:#3fae6e;box-shadow:0 0 0 2px #3fae6e inset}
+  .card.selneg{border-color:var(--accent2);box-shadow:0 0 0 2px var(--accent2) inset}
+  .card.selpos.selneg{border-color:#3fae6e;box-shadow:0 0 0 2px #3fae6e inset,0 0 0 4px var(--accent2) inset}
   .thumb{position:relative;width:100%;aspect-ratio:1/1;background:#11131a}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#6b7280;font-size:11px;text-align:center;padding:6px}
@@ -49,7 +52,9 @@
   .lbl{padding:6px 7px}
   .lbl .ja{font-size:12px;line-height:1.2}
   .lbl .en{font-size:10px;color:var(--sub);display:block;margin-top:2px;word-break:break-all}
-  .card.sel .tick{position:absolute;top:4px;right:4px;background:var(--accent);color:#08233f;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+  .tick{position:absolute;top:4px;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+  .tick.p{right:4px;background:#3fae6e;color:#08331c}
+  .tick.n{left:4px;background:var(--accent2);color:#3a0c19}
   /* negative list */
   .neglist{display:flex;flex-direction:column;gap:8px;max-width:900px}
   .negrow{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:center}
@@ -80,17 +85,48 @@
   .gtab.active{background:var(--accent);color:#08233f}
   .gtab.nsfw{color:#ff9ab0}
   .gtab.nsfw.active{background:var(--accent2);color:#3a0c19}
+  /* manual input（各ボックス内に統合） */
+  .mrow{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px}
+  .mlabel{font-size:11px;color:var(--sub)}
+  .minput{width:100%;background:#11131a;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:6px 8px;font-size:13px;font-family:Consolas,monospace;resize:vertical;min-height:42px}
+  .minput.pos:focus{outline:none;border-color:var(--accent)}
+  .minput.neg:focus{outline:none;border-color:var(--accent2)}
+  /* target toggle（サムネ→pos/neg 切替） */
+  .targetbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .tglabel{font-size:12px;color:var(--sub)}
+  .toggle{position:relative;display:inline-flex;width:240px;height:30px;background:#11131a;border:1px solid var(--line);border-radius:16px;cursor:pointer;user-select:none}
+  .tg-knob{position:absolute;top:2px;left:2px;width:calc(50% - 4px);height:calc(100% - 4px);border-radius:14px;background:var(--posb);transition:left .18s,background .18s}
+  .toggle.neg .tg-knob{left:calc(50% + 2px);background:var(--negb)}
+  .tg-opt{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:var(--sub)}
+  .toggle:not(.neg) .tg-opt.pos{color:#dfffe9}
+  .toggle.neg .tg-opt.neg{color:#ffd6de}
+  /* asset groups（用途別5グループ・色固定 白/緑/黄/桃/赤） */
+  .assetgtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .agtab{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:bold;background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+  .agtab:hover{color:var(--txt)}
+  .agtab .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid #0006;flex:none}
+  .agtab .cnt{font-size:11px;font-weight:normal;background:#0003;border-radius:8px;padding:0 6px}
+  .agtab.active{background:var(--c);color:#1a1c22;border-color:var(--c)}
+  .agtab.active .dot{border-color:#0003}
+  .agtab.active .cnt{background:#00000022;color:#1a1c22}
+  .gname{background:#11131a;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 8px;font-size:13px;font-weight:bold;min-width:150px}
+  .gname:focus{outline:none;border-color:var(--accent)}
 </style>
 </head>
 <body>
 <header>
-  <h1>🧩 零式Danbooru型詠唱補助装置 <span class="sub">タグを押して詠唱を組み立て → コピーしてSDへ<br>© ProjectLinkHUB　コードはMITライセンス。ただし画像・キャラクター素材（しろな等）の再配布・改変を禁止します。</span>
+  <h1>🧩 零式Danbooru型詠唱補助装置 <span class="ver">v1.01</span> <span class="sub">タグを押して詠唱を組み立て → コピーしてSDへ<br>© ProjectLinkHUB　コードはMITライセンス。ただし画像・キャラクター素材（しろな等）の再配布・改変を禁止します。</span>
     <span class="info" onclick="toggleHelp()" style="margin-left:auto">ℹ️ 使い方/画像の入れ方</span>
   </h1>
   <div class="out">
     <div class="box">
       <h2><span class="badge p">POSITIVE</span> ポジティブ詠唱 <span class="count" id="pc">0個</span></h2>
       <div class="chips" id="posChips"></div>
+      <div class="mrow">
+        <label class="mlabel">✍️ 手打ち追加（コピー時に先頭へ合流）</label>
+        <textarea class="minput pos" id="manualPos" rows="2"
+          placeholder="例: shirona, (red eyes:1.4)" oninput="onManualInput('pos',this.value)"></textarea>
+      </div>
       <div class="barbtns">
         <button class="copy" onclick="copyOut('pos')">📋 コピー</button>
         <button onclick="clearOut('pos')">クリア</button>
@@ -99,10 +135,23 @@
     <div class="box">
       <h2><span class="badge n">NEGATIVE</span> ネガティブ詠唱 <span class="count" id="nc">0個</span></h2>
       <div class="chips" id="negChips"></div>
+      <div class="mrow">
+        <label class="mlabel">✍️ 手打ち追加（コピー時に先頭へ合流）</label>
+        <textarea class="minput neg" id="manualNeg" rows="2"
+          placeholder="例: bad anatomy, (extra fingers:1.2)" oninput="onManualInput('neg',this.value)"></textarea>
+      </div>
       <div class="barbtns">
         <button class="copy" onclick="copyOut('neg')">📋 コピー</button>
         <button onclick="clearOut('neg')">クリア</button>
       </div>
+    </div>
+  </div>
+  <div class="targetbar">
+    <span class="tglabel">🖼️ サムネを押すと入る先：</span>
+    <div class="toggle" id="targetToggle" onclick="toggleTarget()">
+      <div class="tg-knob"></div>
+      <span class="tg-opt pos">＋POSITIVE</span>
+      <span class="tg-opt neg">＋NEGATIVE</span>
     </div>
   </div>
   <div class="grouptabs" id="grouptabs"></div>
@@ -247,12 +296,31 @@ const GROUPS = [
 const DEFAULT_ASSETS = [{name:"標準",
   pos:["masterpiece","best quality","amazing quality","1girl","solo"],
   neg:["worst quality","low quality","score_1","score_2","score_3","blurry","jpeg artifacts","sepia"]}];
-const state = { pos:new Set(), neg:new Set(), tab:"assets", group:"normal", assets:JSON.parse(JSON.stringify(DEFAULT_ASSETS)) };
+/* アセットは用途別に5グループ。色は固定（左から 白/緑/黄/ピンク/赤）、名前は編集可 */
+const ASSET_GROUP_COLORS = ["#d8dbe0","#3fae6e","#e8c84a","#ff7fb0","#e0556a"];
+const DEFAULT_GROUP_NAMES = ["標準","キャラ","構図","雰囲気","R-18"];
+function defaultGroups(){ return DEFAULT_GROUP_NAMES.map((nm,i)=>({ name:nm,
+  assets: i===0 ? JSON.parse(JSON.stringify(DEFAULT_ASSETS)) : [] })); }
+function normalizeGroups(arr){ const out=[]; for(let i=0;i<5;i++){ const g=arr[i]||{};
+  out.push({ name: typeof g.name==="string"?g.name:DEFAULT_GROUP_NAMES[i],
+             assets: Array.isArray(g.assets)?g.assets:[] }); } return out; }
+const state = { pos:new Set(), neg:new Set(), tab:"assets", group:"normal",
+  assetGroups:defaultGroups(), assetGroup:0,
+  manualPos:"", manualNeg:"", target:"pos" };
 function load(){ try{ const s=JSON.parse(localStorage.getItem("promptEditor")||"{}");
   if(s.pos) state.pos=new Set(s.pos); if(s.neg) state.neg=new Set(s.neg); if(s.tab) state.tab=s.tab;
   if(s.group) state.group=s.group;
-  if(Array.isArray(s.assets)) state.assets=s.assets; }catch(e){} }
-function save(){ localStorage.setItem("promptEditor", JSON.stringify({pos:[...state.pos],neg:[...state.neg],tab:state.tab,group:state.group,assets:state.assets})); }
+  if(Array.isArray(s.assetGroups)) state.assetGroups=normalizeGroups(s.assetGroups);
+  else if(Array.isArray(s.assets)){ const g=defaultGroups(); g[0].assets=s.assets; state.assetGroups=g; } // 旧形式を白へ移行
+  if(Number.isInteger(s.assetGroup)) state.assetGroup=Math.max(0,Math.min(4,s.assetGroup));
+  if(typeof s.manualPos==="string") state.manualPos=s.manualPos;
+  if(typeof s.manualNeg==="string") state.manualNeg=s.manualNeg;
+  if(s.target==="pos"||s.target==="neg") state.target=s.target; }catch(e){} }
+function save(){ localStorage.setItem("promptEditor", JSON.stringify({pos:[...state.pos],neg:[...state.neg],tab:state.tab,group:state.group,
+  assetGroups:state.assetGroups,assetGroup:state.assetGroup,
+  manualPos:state.manualPos,manualNeg:state.manualNeg,target:state.target})); }
+/* 手打ち + タグ群 を合流（手打ちが先・空は除外） */
+function joinManualTags(manual,arr){ return [String(manual||"").trim(),(arr||[]).join(", ")].filter(Boolean).join(", "); }
 const fileName = en => en.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
 
 /* ===== レンダリング ===== */
@@ -296,18 +364,18 @@ function renderContent(){
   const cat=CATS.find(c=>c.id===state.tab);
   const g=document.createElement("div"); g.className="grid";
   cat.tags.forEach(([en,ja])=>{
-    const sel=state.pos.has(en);
+    const sp=state.pos.has(en), sn=state.neg.has(en);
     const f=fileName(en);
-    const card=document.createElement("div"); card.className="card"+(sel?" sel":"");
+    const card=document.createElement("div"); card.className="card"+(sp?" selpos":"")+(sn?" selneg":"");
     card.innerHTML=`
       <div class="thumb">
         <img src="images/${cat.id}/${f}.webp" alt="${en}"
              onerror="imgFallback(this,'${cat.id}','${f}')">
         <div class="ph" style="display:none"><span class="ico">🖼️</span>${ja}</div>
       </div>
-      ${sel?'<div class="tick">✓</div>':''}
+      ${sp?'<div class="tick p">✓</div>':''}${sn?'<div class="tick n">✓</div>':''}
       <div class="lbl"><span class="ja">${ja}</span><span class="en">${en}</span></div>`;
-    card.onclick=()=>toggle("pos",en);
+    card.onclick=()=>toggle(state.target,en);
     g.appendChild(card);
   });
   wrap.appendChild(g);
@@ -333,38 +401,69 @@ function chip(t,kind){
   return c;
 }
 function toggle(kind,t){ if(state[kind].has(t)) state[kind].delete(t); else state[kind].add(t); save(); render(); }
+function curAssets(){ return state.assetGroups[state.assetGroup].assets; }
 function renderAssets(wrap){
+  // 用途グループのサブタブ（色固定・名前編集可）
+  const gt=document.createElement("div"); gt.className="assetgtabs";
+  state.assetGroups.forEach((g,gi)=>{
+    const t=document.createElement("div"); t.className="agtab"+(gi===state.assetGroup?" active":"");
+    t.style.setProperty("--c", ASSET_GROUP_COLORS[gi]);
+    t.innerHTML=`<span class="dot"></span><span class="nm">${esc(g.name)}</span><span class="cnt">${(g.assets||[]).length}</span>`;
+    t.onclick=()=>{ state.assetGroup=gi; save(); render(); };
+    gt.appendChild(t);
+  });
+  wrap.appendChild(gt);
+  // 選択中グループのバー（名前編集＋登録）
+  const grp=state.assetGroups[state.assetGroup];
   const bar=document.createElement("div"); bar.className="assetbar";
-  bar.innerHTML=`<button class="reg" onclick="registerAsset()">＋ 今のポジ/ネガをセット登録</button><span class="ahint">「呼び出し」で入力欄に反映 ／ 名前は直接編集できます</span>`;
+  bar.innerHTML=`<span class="ahint">グループ名:</span>
+    <input class="gname" value="${escA(grp.name)}" onchange="renameGroup(this.value)">
+    <button class="reg" onclick="registerAsset()">＋ 今のポジ/ネガをこのグループへ登録</button>
+    <span class="ahint">「呼び出し」で入力欄へ反映</span>`;
   wrap.appendChild(bar);
+  // セット一覧
   const list=document.createElement("div"); list.className="assetlist";
-  if(state.assets.length===0) list.innerHTML='<div class="empty">まだセットがありません。上のボタンで登録してください。</div>';
-  state.assets.forEach((a,idx)=>{
+  if(grp.assets.length===0) list.innerHTML='<div class="empty">このグループにはまだセットがありません。上のボタンで登録してください。</div>';
+  grp.assets.forEach((a,idx)=>{
     const row=document.createElement("div"); row.className="assetrow";
     row.innerHTML=`<div class="ahead">
         <input class="aname" value="${escA(a.name)}" onchange="renameAsset(${idx},this.value)">
         <button onclick="applyAsset(${idx})">呼び出し</button>
         <button class="del" onclick="deleteAsset(${idx})">削除</button>
       </div>
-      <div class="apos"><b>P:</b> ${esc((a.pos||[]).join(", "))||"(なし)"}</div>
-      <div class="aneg"><b>N:</b> ${esc((a.neg||[]).join(", "))||"(なし)"}</div>`;
+      <div class="apos"><b>P:</b> ${esc(joinManualTags(a.manualPos,a.pos))||"(なし)"}</div>
+      <div class="aneg"><b>N:</b> ${esc(joinManualTags(a.manualNeg,a.neg))||"(なし)"}</div>`;
     list.appendChild(row);
   });
   wrap.appendChild(list);
 }
+function renameGroup(v){ state.assetGroups[state.assetGroup].name=v; save(); render(); }
 function registerAsset(){
-  state.assets.push({name:"セット"+(state.assets.length+1), pos:[...state.pos], neg:[...state.neg]});
+  const a=curAssets();
+  a.push({name:"セット"+(a.length+1), pos:[...state.pos], neg:[...state.neg],
+    manualPos:state.manualPos, manualNeg:state.manualNeg});
   save(); render();
 }
-function applyAsset(i){ const a=state.assets[i]; if(!a) return; state.pos=new Set(a.pos||[]); state.neg=new Set(a.neg||[]); save(); render(); }
-function renameAsset(i,v){ if(state.assets[i]){ state.assets[i].name=v; save(); } }
-function deleteAsset(i){ state.assets.splice(i,1); save(); render(); }
+function applyAsset(i){ const a=curAssets()[i]; if(!a) return; state.pos=new Set(a.pos||[]); state.neg=new Set(a.neg||[]);
+  state.manualPos=a.manualPos||""; state.manualNeg=a.manualNeg||""; save(); render(); }
+function renameAsset(i,v){ const a=curAssets()[i]; if(a){ a.name=v; save(); } }
+function deleteAsset(i){ curAssets().splice(i,1); save(); render(); }
 function esc(s){ return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;"); }
 function escA(s){ return esc(s).split('"').join("&quot;"); }
-function render(){ renderGroupTabs(); renderTabs(); renderContent(); renderOut(); }
+/* ===== 手打ち欄（ポジ/ネガ独立） ===== */
+function onManualInput(kind,v){ if(kind==="neg") state.manualNeg=v; else state.manualPos=v; save(); }
+function renderManual(){
+  const p=document.getElementById("manualPos"), n=document.getElementById("manualNeg");
+  if(p) p.value=state.manualPos;
+  if(n) n.value=state.manualNeg;
+}
+/* ===== サムネ投入先トグル（左=pos / 右=neg） ===== */
+function toggleTarget(){ state.target = state.target==="neg"?"pos":"neg"; save(); renderTarget(); }
+function renderTarget(){ const t=document.getElementById("targetToggle"); if(t) t.classList.toggle("neg", state.target==="neg"); }
+function render(){ renderGroupTabs(); renderTabs(); renderContent(); renderOut(); renderManual(); renderTarget(); }
 
 function copyOut(kind){
-  const txt=[...state[kind]].join(", ");
+  const txt=joinManualTags(kind==="neg"?state.manualNeg:state.manualPos, [...state[kind]]);
   const btn=(window.event&&window.event.target)?window.event.target:null;
   const flash=(msg)=>{ if(btn){const o=btn.textContent; btn.textContent=msg; setTimeout(()=>btn.textContent=o,1200);} };
   // file:// でも動くようClipboard APIが使えなければ execCommand にフォールバック
@@ -381,7 +480,7 @@ function copyOut(kind){
     navigator.clipboard.writeText(txt).then(()=>flash("✅ コピー済")).catch(legacy);
   }else{ legacy(); }
 }
-function clearOut(kind){ state[kind].clear(); save(); render(); }
+function clearOut(kind){ state[kind].clear(); if(kind==="neg") state.manualNeg=""; else state.manualPos=""; save(); render(); }
 function toggleHelp(){ const h=document.getElementById("helpBox"); h.style.display=h.style.display==="none"?"block":"none"; }
 
 load(); render();
